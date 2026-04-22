@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="139 39 183 233" width="183" height="233">
+  <g id="bkgnd">
+    <rect x="139" y="39" width="183" height="233" fill="white" stroke="none" stroke-width="1"/>
+  </g>
+  <g id="symbol" transform="translate(200,200)">
+    <rect x="-50" y="-50" width="100" height="100" stroke="none" fill="none"/>
+    <rect x="48" y="-46" width="4" height="92" stroke="none" fill="white"/>
+    <polyline points="50,-50 50,-37.5 0,-25 0,25 50,37.5 50,50" fill="none" stroke-width="1" stroke="black" stroke-linecap="round"/>
+    <line x1="0" y1="-37.5" x2="0" y2="37.5" fill="none" stroke-width="3" stroke="black" stroke-linecap="square"/>
+    <line x1="-50" y1="0" x2="0" y2="0" fill="none" stroke-width="1" stroke="black" stroke-linecap="round"/>
+    <polygon points="10,19 40,25 10,31" fill="black" stroke="none" transform="rotate(14.036,0,25)"/>
+  </g>
+  <g id="text"/>
+  <g id="symbol" transform="translate(250,100) rotate(-90)">
+    <rect x="-50" y="-50" width="100" height="100" stroke="none" fill="none"/>
+    <rect x="-46" y="-2" width="92" height="4" stroke="none" fill="white"/>
+    <polyline points="-50,0 -30,0 -25,-10 -20,0 -20,0 -15,10 -10,0 -10,0 -5,-10 0,0 0,0 5,10 10,0 10,0 15,-10 20,0 20,0 25,10 30,0 50,0" fill="none" stroke-width="1" stroke="black" stroke-linecap="round"/>
+  </g>
+  <g id="text"/>
+</svg>

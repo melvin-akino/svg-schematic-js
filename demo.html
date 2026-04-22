@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>svg-schematic-js · Live Demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.5px;
+    }
+    header p {
+      margin-top: .5rem;
+      color: #94a3b8;
+      font-size: 1rem;
+    }
+    header a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+    header a:hover { text-decoration: underline; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.75rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      padding: .85rem 1.25rem;
+      background: #0f172a;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+    .card-header .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .card-header h2 {
+      font-size: .9rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      letter-spacing: .3px;
+    }
+    .card-header .badge {
+      margin-left: auto;
+      font-size: .7rem;
+      padding: .15rem .5rem;
+      border-radius: 999px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+    }
+
+    .schematic-wrap {
+      flex: 1;
+      padding: 1.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #fff;
+      min-height: 220px;
+    }
+    .schematic-wrap svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .card-body {
+      padding: 1rem 1.25rem;
+    }
+    .card-body p {
+      font-size: .82rem;
+      color: #94a3b8;
+      line-height: 1.6;
+      margin-bottom: .6rem;
+    }
+    .card-body code {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: .6rem .9rem;
+      display: block;
+      font-size: .75rem;
+      color: #7dd3fc;
+      white-space: pre;
+      overflow-x: auto;
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      line-height: 1.7;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: .8rem;
+      color: #475569;
+    }
+    footer a { color: #38bdf8; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>svg-schematic-js</h1>
+  <p>
+    Programmatically generate SVG circuit schematics in JavaScript &nbsp;·&nbsp;
+    <a href="https://github.com/melvin-akino/svg-schematic-js" target="_blank">GitHub ↗</a>
+  </p>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<footer>
+  <p>JS port of <a href="https://github.com/KenKundert/svg_schematic" target="_blank">KenKundert/svg_schematic</a> (Python, GPLv3+)</p>
+</footer>
+
+<!-- Load the library (sets all classes on globalThis) -->
+<script src="svg_schematic.js"></script>
+<script>
+// ─── helpers ──────────────────────────────────────────────────────────────────
+function card(title, color, badge, badgeColor, svgString, description, snippet) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="card-header">
+      <span class="dot" style="background:${color}"></span>
+      <h2>${title}</h2>
+      <span class="badge" style="background:${badgeColor}20;color:${badgeColor}">${badge}</span>
+    </div>
+    <div class="schematic-wrap" id="wrap-${title.replace(/\s/g,'-')}"></div>
+    <div class="card-body">
+      <p>${description}</p>
+      <code>${snippet}</code>
+    </div>`;
+  document.getElementById('grid').appendChild(card);
+
+  // Inject SVG
+  const wrap = card.querySelector('.schematic-wrap');
+  wrap.innerHTML = svgString;
+}
+
+// ─── Example 1 · RC Low-pass Filter ──────────────────────────────────────────
+(function () {
+  const sch = new Schematic(null, { pad: 25, background: 'white' });
+
+  const vin = new Source({ kind: 'sine', orient: 'v', C: [100, 200], name: 'Vin', value: '1 V' });
+  const r1  = new Resistor({ orient: 'h', n: vin.p, name: 'R1', value: '1 kΩ' });
+  const c1  = new Capacitor({ orient: 'v', p: r1.p, name: 'C1', value: '100 nF' });
+
+  const vout_pt = shift(r1.p, 60, 0);
+  new Wire([r1.p, vout_pt]);
+  new Pin({ kind: 'out', t: vout_pt, name: 'Vout' });
+  new Dot({ C: r1.p });
+  new Ground({ t: vin.n });
+  new Ground({ t: c1.n });
+
+  card(
+    'RC Low-pass Filter', '#38bdf8', 'Passive', '#38bdf8',
+    sch.close(),
+    'Series resistor + shunt capacitor form a first-order low-pass filter. Components are chained by passing one pin position to the next component.',
+`const vin = new Source({ kind:'sine', orient:'v', C:[100,200] });
+const r1  = new Resistor({ orient:'h', n: vin.p, name:'R1', value:'1 kΩ' });
+const c1  = new Capacitor({ orient:'v', p: r1.p, name:'C1', value:'100 nF' });
+new Ground({ t: vin.n });
+new Ground({ t: c1.n });
+const svg = sch.close();`
+  );
+})();
+
+// ─── Example 2 · Inverting Op-amp ────────────────────────────────────────────
+(function () {
+  const sch = new Schematic(null, { pad: 25, background: 'white' });
+
+  const oa  = new Amp({ kind: 'oa', orient: 'h', C: [300, 200] });
+  const rin = new Resistor({ orient: 'h', p: oa.ni, name: 'Rin', value: '10 kΩ' });
+  const vin = new Source({ kind: 'sine', orient: 'v', p: rin.n, name: 'Vin', value: '100 mV' });
+
+  const fb_y = oa.center[1] - 90;
+  const rf   = new Resistor({ orient: 'h', p: [oa.o[0], fb_y], name: 'Rf', value: '100 kΩ' });
+
+  new Wire([oa.o, rf.p]);
+  new Wire([rf.n, oa.ni]);
+  new Dot({ C: oa.ni });
+
+  const pi_gnd = shift(oa.pi, -50, 0);
+  new Wire([oa.pi, pi_gnd]);
+  new Ground({ t: pi_gnd });
+
+  const out_pt = shift(oa.o, 60, 0);
+  new Wire([oa.o, out_pt]);
+  new Pin({ kind: 'out', t: out_pt, name: 'Vout' });
+  new Ground({ t: vin.n });
+
+  card(
+    'Inverting Op-amp', '#a78bfa', 'Active', '#a78bfa',
+    sch.close(),
+    'Classic inverting amplifier: gain = −Rf / Rin. Feedback wire is routed above the op-amp triangle; junction dots mark nodes.',
+`const oa  = new Amp({ kind:'oa', orient:'h', C:[300,200] });
+const rin = new Resistor({ orient:'h', p: oa.ni, name:'Rin' });
+const rf  = new Resistor({ orient:'h', p:[oa.o[0], fb_y], name:'Rf' });
+new Wire([oa.o, rf.p]);   // feedback
+new Wire([rf.n, oa.ni]);
+const svg = sch.close();`
+  );
+})();
+
+// ─── Example 3 · NPN Common-Emitter Amp ──────────────────────────────────────
+(function () {
+  const sch = new Schematic(null, { pad: 25, background: 'white' });
+
+  const q1 = new BJT({ kind: 'npn', orient: 'v', C: [200, 200], name: 'Q1' });
+  const rc  = new Resistor({ orient: 'v', n: q1.c, name: 'Rc', value: '2.2 kΩ' });
+  const re  = new Resistor({ orient: 'v', p: q1.e, name: 'Re', value: '470 Ω' });
+  const rb  = new Resistor({ orient: 'h', p: q1.b, name: 'Rb', value: '47 kΩ' });
+
+  new Label({ kind: 'plain', loc: 'n', C: rc.p, name: 'Vcc' });
+  new Pin({ kind: 'in', t: rb.n, name: 'Vin' });
+  new Ground({ t: re.n });
+
+  const out_pt = shift(q1.c, 60, 0);
+  new Wire([q1.c, out_pt]);
+  new Pin({ kind: 'out', t: out_pt, name: 'Vout' });
+  new Dot({ C: q1.c });
+
+  card(
+    'NPN Common-Emitter Amp', '#34d399', 'BJT', '#34d399',
+    sch.close(),
+    'Single-transistor CE amplifier. Collector → Rc → Vcc, emitter → Re → GND. Components chain via named pin coordinates.',
+`const q1 = new BJT({ kind:'npn', orient:'v', C:[200,200], name:'Q1' });
+const rc  = new Resistor({ orient:'v', n: q1.c, name:'Rc', value:'2.2 kΩ' });
+const re  = new Resistor({ orient:'v', p: q1.e, name:'Re', value:'470 Ω' });
+const rb  = new Resistor({ orient:'h', p: q1.b, name:'Rb', value:'47 kΩ' });
+const svg = sch.close();`
+  );
+})();
+
+// ─── Example 4 · LC Band-pass Filter ─────────────────────────────────────────
+(function () {
+  const sch = new Schematic(null, { pad: 25, background: 'white' });
+
+  const vin = new Source({ kind: 'sine', orient: 'v', C: [100, 200], name: 'Vin' });
+  const l1  = new Inductor({ orient: 'h', n: vin.p, name: 'L1', value: '10 µH' });
+  const c1  = new Capacitor({ orient: 'v', p: l1.p, name: 'C1', value: '1 nF' });
+  const r1  = new Resistor({ orient: 'v', p: c1.n, name: 'RL', value: '50 Ω' });
+
+  new Ground({ t: vin.n });
+  new Ground({ t: r1.n });
+
+  const out_pt = shift(l1.p, 0, -60);
+  new Wire([l1.p, shift(l1.p, 0, -10), out_pt]);
+  new Dot({ C: l1.p });
+  new Pin({ kind: 'out', t: out_pt, name: 'Vout' });
+
+  card(
+    'LC Band-pass Filter', '#fb923c', 'Passive', '#fb923c',
+    sch.close(),
+    'Inductor in series with a parallel LC tank and load resistor forms a band-pass filter. Demonstrates Inductor + Capacitor + junction wiring.',
+`const l1 = new Inductor({ orient:'h', n: vin.p, name:'L1', value:'10 µH' });
+const c1 = new Capacitor({ orient:'v', p: l1.p, name:'C1', value:'1 nF' });
+const r1 = new Resistor({ orient:'v', p: c1.n, name:'RL',  value:'50 Ω' });
+new Dot({ C: l1.p });   // junction
+const svg = sch.close();`
+  );
+})();
+</script>
+
+</body>
+</html>

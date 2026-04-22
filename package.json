@@ -1,0 +1,17 @@
+{
+  "name": "svg-schematic-js",
+  "version": "1.0.0",
+  "description": "JavaScript port of the svg_schematic Python library — programmatically generate SVG circuit schematics",
+  "main": "svg_schematic.js",
+  "scripts": {
+    "example": "node svg_schematic_example.js",
+    "test": "node test/test_components.js"
+  },
+  "keywords": ["svg", "schematic", "circuit", "electronics", "eda"],
+  "author": "melvin-akino",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/melvin-akino/svg-schematic-js.git"
+  }
+}
